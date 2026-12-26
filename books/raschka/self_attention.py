@@ -14,5 +14,12 @@ for i, x_i in enumerate(inputs):
     attn_scores_2[i] = torch.dot(x_i, query)
 
 attn_weights_2_tmp = torch.softmax(attn_scores_2, dim=0)
-print(f'Attention weights: {attn_weights_2_tmp}')
-print(f'Sum: {attn_weights_2_tmp.sum()}')
+context_vec_2 = torch.zeros(query.shape)
+
+attn_scores = torch.empty(6, 6)
+
+# for i, x_i in enumerate(inputs):
+#     for j, x_j in enumerate(inputs):
+#         attn_scores[i, j] = torch.dot(x_i, x_j)
+attn_scores = inputs @ inputs.T
+print(attn_scores)
