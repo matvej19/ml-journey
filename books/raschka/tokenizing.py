@@ -6,11 +6,12 @@ with open ('the-verdict.txt', 'r', encoding='utf-8') as f:
 preprocessed = re.split(r'([,.:;?_!"()\']|--|\s)', raw_text)
 preprocessed = [item.strip() for item in preprocessed if item.strip()]
 
-all_words = sorted(set(preprocessed))
-vocab_size = len(all_words)
-vocab = {token: integer for integer, token in enumerate(all_words)}
+all_tokens = sorted(list(set(preprocessed)))
+all_tokens.extend(['<|endoftext|>', '<|unk|>'])
 
-class SimpleTokenizerV1:
+vocab = {token: integer for integer, token in enumerate(all_tokens)}
+
+class SimpleTokenizerV2:
     def __init__(self, vocab):
         self.str_to_int = vocab
         self.int_to_str = {i:s for s,i in vocab.items()}
@@ -18,6 +19,7 @@ class SimpleTokenizerV1:
     def encode(self, text):
         preprocessed = re.split(r'([,.:;?_!"()\']|--|\s)', text)
         preprocessed = [item.strip() for item in preprocessed if item.strip()]
+        preprocessed = [item if item in self.str_to_int else "<|unk|>" for item in preprocessed]
 
         ids = [self.str_to_int[s] for s in preprocessed]
         return ids
@@ -28,10 +30,11 @@ class SimpleTokenizerV1:
         text = re.sub(r'\s+([,.:;?!"()\'])', r'\1', text)
         return text
 
+text1 = "Hello, do you love me?"
+text2 = "In the sunlit terraces of the palace."
+text = " <|endoftext|> ".join([text1, text2])
 
-tokenizer = SimpleTokenizerV1(vocab)
-text = "What is the capital of France?"
+tokenizer = SimpleTokenizerV2(vocab)
+print(tokenizer.encode(text))
+print(tokenizer.decode(tokenizer.encode(text)))
 
-ids = tokenizer.encode(text)
-print(ids)
-print(tokenizer.decode(ids))
